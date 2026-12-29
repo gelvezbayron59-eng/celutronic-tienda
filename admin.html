@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CotizadorWSP - Listas y Catálogos para WhatsApp</title>
+  <meta name="theme-color" content="#16a34a">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.2s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-green-600 flex items-center justify-center shadow-lg shadow-green-900/40 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-none">CotizadorWSP</h1>
+            <span id="planBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Gratis</span>
+          </div>
+          <p id="headerStoreName" class="text-xs text-slate-400 truncate max-w-[180px] sm:max-w-xs">CELUTRONIC</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="publishCatalog()" class="text-xs font-semibold px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Publicar catálogo</button>
+        <button onclick="openProModal()" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white shadow-sm shadow-green-900/50 transition">
+          <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+          </svg>
+          <span id="btnProLabel">Activar Pro</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-5xl mx-auto px-2 sm:px-4 flex overflow-x-auto no-scrollbar border-t border-slate-800/80">
+      <button onclick="switchTab('lista')" data-tab="lista" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap border-green-500 text-green-400">
+        1. Pegar lista
+      </button>
+      <button onclick="switchTab('reglas')" data-tab="reglas" class="tab-btn flex-1 min-w-[90px] py-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap border-transparent text-slate-400">
+        2. Reglas
+      </button>
+      <button onclick="switchTab('whatsapp')" data-tab="whatsapp" class="tab-btn flex-1 min-w-[110px] py-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap border-transparent text-slate-400">
+        3. Texto WhatsApp
+      </button>
+      <button onclick="switchTab('catalogo')" data-tab="catalogo" class="tab-btn flex-1 min-w-[110px] py-2.5 px-3 text-xs sm:text-sm font-semibold border-b-2 transition whitespace-nowrap border-transparent text-slate-400">
+        4. Catálogo móvil
+      </button>
+    </nav>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Status Bar / Limit Indicator -->
+    <div id="freeLimitBar" class="bg-slate-900 border border-slate-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex-1">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-300 font-medium">Capacidad del plan Gratis: <strong id="limitCountText" class="text-white">0 / 20</strong> productos</span>
+          <span id="limitWarningText" class="text-amber-400 font-medium hidden">Límite alcanzado</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="limitProgressBar" class="h-full transition-all duration-300 bg-green-500" style="width: 0%"></div>
+        </div>
+      </div>
+      <button onclick="openProModal()" class="text-xs font-semibold text-green-400 hover:text-green-300 shrink-0 underline underline-offset-2 text-left sm:text-right">
+        Desbloquear ilimitados →
+      </button>
+    </div>
+
+    <!-- Reserved Ad Slot (Hidden in Pro) -->
+    <div id="adSlot" class="bg-slate-900/60 border border-dashed border-slate-700 rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 text-xs text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-semibold uppercase tracking-wide text-slate-400">Ad</span>
+        <span>Espacio reservado para anuncio no invasivo (plan Gratis).</span>
+      </div>
+      <button onclick="openProModal()" class="text-green-400 hover:text-green-300 font-medium shrink-0">Quitar anuncios</button>
+    </div>
+
+    <!-- Alert for negative margin -->
+    <div id="negativeMarginAlert" class="hidden bg-red-950/60 border border-red-800/80 text-red-200 rounded-xl p-3 text-xs sm:text-sm flex items-start gap-2.5">
+      <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"></path>
+      </svg>
+      <div>
+        <strong class="font-semibold">¡Atención!</strong> Hay <span id="negativeCount">0</span> producto(s) con margen negativo o ganancia igual a cero. Revisa tus reglas de margen o el precio base.
+      </div>
+    </div>
+
+    <!-- TAB 1: PEGAR LISTA -->
+    <section id="tab-lista" class="tab-panel animate-fade space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Pega tu lista de proveedor</h2>
+            <p class="text-xs sm:text-sm text-slate-400">Acepta <code class="text-green-400 bg-slate-800 px-1 rounded">Marca | Modelo | PrecioBase | Categoría</code> o columnas copiadas desde Excel (tabulador / coma).</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="loadCelutronicExample()" class="text-xs font-semibold px-3 py-2 rounded-lg bg-green-600/20 hover:bg-green-600/30 text-green-400 border border-green-700/50 transition">
+              Cargar ejemplo CELUTRONIC
+            </button>
+            <label class="text-xs font-medium px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 cursor-pointer transition">
+              Importar CSV
+              <input id="csvInput" type="file" accept=".csv,.txt" class="hidden" onchange="handleCsvUpload(event)">
+            </label>
+            <button onclick="clearAllProducts()" class="text-xs font-medium px-3 py-2 rounded-lg bg-red-950/50 hover:bg-red-900/50 text-red-300 border border-red-900/50 transition">
+              Limpiar
+            </button>
+          </div>
+        </div>
+
+        <textarea id="rawInput" rows="6" placeholder="Ejemplo:
+Samsung | Galaxy A55 5G 256GB | 1350000 | Celulares
+Xiaomi | Redmi Note 13 Pro 256GB | 980000 | Celulares
+Infinix | Hot 40 Pro 256GB | 620000 | Celulares
+Motorola | Moto G84 256GB | 790000 | Celulares
+Smartwatch | Haylou Solar Plus | 190000 | Relojes" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-green-500 focus:ring-1 focus:ring-green-500 p-3 text-xs sm:text-sm text-slate-100 placeholder-slate-600 font-mono outline-none transition"></textarea>
+
+        <div class="flex flex-col sm:flex-row gap-2 sm:items-center justify-between">
+          <p class="text-[11px] text-slate-500">Tip: los precios pueden incluir <code class="text-slate-400">$</code>, puntos o comas; se limpian automáticamente.</p>
+          <div class="flex gap-2">
+            <button onclick="parseRawInput(false)" class="flex-1 sm:flex-none text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white transition">
+              Procesar y reemplazar lista
+            </button>
+            <button onclick="parseRawInput(true)" class="flex-1 sm:flex-none text-xs sm:text-sm font-medium px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+              Agregar al final
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Manual add form -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 id="manualFormTitle" class="text-sm font-bold text-white">Agregar producto manual</h3>
+          <button id="cancelEditBtn" onclick="cancelEdit()" class="hidden text-xs text-slate-400 hover:text-white underline">Cancelar edición</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+          <input id="mBrand" type="text" placeholder="Marca (ej. Samsung)" class="rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-xs sm:text-sm outline-none">
+          <input id="mModel" type="text" placeholder="Modelo / Descripción" class="sm:col-span-2 rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-xs sm:text-sm outline-none">
+          <input id="mPrice" type="number" min="0" step="100" placeholder="Precio base" class="rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-xs sm:text-sm outline-none">
+          <input id="mCategory" type="text" placeholder="Categoría (ej. Celulares)" class="rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-xs sm:text-sm outline-none">
+        </div>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <input id="mComparePrice" type="number" min="0" step="100" placeholder="Precio oferta/tachado opcional (ej. 1699000)" class="sm:w-72 rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-xs sm:text-sm outline-none">
+          <button onclick="saveManualProduct()" id="manualSaveBtn" class="text-xs sm:text-sm font-semibold px-4 py-2 rounded-lg bg-slate-100 hover:bg-white text-slate-900 transition">
+            + Guardar producto
+          </button>
+        </div>
+      </div>
+
+      <!-- Product Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-800 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Productos cargados (<span id="totalProductsCount">0</span>)</h3>
+          <button onclick="exportCsv()" id="btnExportCsv" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+            Exportar CSV <span id="csvProTag" class="text-[10px] text-amber-400 ml-1">PRO</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead class="bg-slate-950/70 text-slate-400 text-[11px] uppercase tracking-wider">
+              <tr>
+                <th class="py-2.5 px-3">Marca / Categoría</th>
+                <th class="py-2.5 px-3">Modelo</th>
+                <th class="py-2.5 px-3 text-right">Base</th>
+                <th class="py-2.5 px-3 text-right">Final</th>
+                <th class="py-2.5 px-3 text-right">Ganancia</th>
+                <th class="py-2.5 px-3 text-center">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody" class="divide-y divide-slate-800/80"><tr><td colspan="6" class="py-8 text-center text-slate-500 text-sm">Aún no hay productos. Pega una lista o pulsa <strong class="text-green-400">Cargar ejemplo CELUTRONIC</strong>.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REGLAS -->
+    <section id="tab-reglas" class="tab-panel hidden animate-fade space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Global rules -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">Regla de margen global</h2>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Tipo de margen</label>
+              <select id="globalMarginType" onchange="saveRules()" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+                <option value="percent">Porcentaje (%)</option>
+                <option value="fixed">Monto fijo ($)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Valor del margen</label>
+              <input id="globalMarginValue" type="number" step="1" onchange="saveRules()" oninput="saveRules()" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Costo extra por ítem ($)</label>
+              <input id="extraCost" type="number" min="0" step="500" onchange="saveRules()" oninput="saveRules()" placeholder="Ej. envío/empaque" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">Redondeo final</label>
+              <select id="roundingMode" onchange="saveRules()" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+                <option value="none">Sin redondeo</option>
+                <option value="10">A decenas (10)</option>
+                <option value="100">A centenas (100)</option>
+                <option value="1000">A miles (1.000)</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 bg-slate-950/80 border border-slate-800 rounded-lg p-2.5">
+            Fórmula: <strong class="text-slate-200">Precio Final = Redondeo((Base + Costo Extra) + Margen)</strong>. Si una marca o categoría tiene regla propia abajo, esa regla reemplaza a la global.
+          </p>
+        </div>
+
+        <!-- Store settings -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">Datos de tu negocio</h2>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Nombre de la tienda / encabezado</label>
+            <input id="storeName" type="text" placeholder="Ej. CELUTRONIC" oninput="saveRules()" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">WhatsApp de pedidos (con código de país)</label>
+            <input id="storePhone" type="text" placeholder="Ej. +573001234567" oninput="saveRules()" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+            <p class="text-[11px] text-slate-500 mt-1">Por defecto usa prefijo +57 (Colombia). Se usa en el botón "Pedir por WhatsApp".</p>
+          </div>
+
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Símbolo de moneda</label>
+            <select id="currencySymbol" onchange="saveRules()" class="w-full rounded-lg bg-slate-950 border border-slate-800 focus:border-green-500 px-3 py-2 text-sm outline-none">
+              <option value="$">COP / USD ($)</option>
+              <option value="US$">Dólares (US$)</option>
+              <option value="€">Euros (€)</option>
+              <option value="S/">Soles (S/)</option>
+              <option value="Bs">Bolívares (Bs)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overrides by brand or category -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Reglas específicas por Marca o Categoría</h2>
+          <p class="text-xs text-slate-400">Ejemplo: +12% para <strong class="text-slate-200">Samsung</strong>, +25% para <strong class="text-slate-200">Accesorios</strong> o +$50.000 fijo para <strong class="text-slate-200">Relojes</strong>.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <select id="ovTarget" class="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs sm:text-sm outline-none">
+            <option value="brand">Marca</option>
+            <option value="category">Categoría</option>
+          </select>
+          <input id="ovName" type="text" placeholder="Nombre (ej. Samsung)" class="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs sm:text-sm outline-none">
+          <select id="ovType" class="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs sm:text-sm outline-none">
+            <option value="percent">% Porcentaje</option>
+            <option value="fixed">$ Monto fijo</option>
+          </select>
+          <input id="ovValue" type="number" step="1" placeholder="Valor (ej. 18)" class="rounded-lg bg-slate-950 border border-slate-800 px-3 py-2 text-xs sm:text-sm outline-none">
+          <button onclick="addOverride()" class="col-span-2 sm:col-span-1 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs sm:text-sm font-semibold px-3 py-2 transition">
+            + Agregar
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="text-slate-400 text-[11px] uppercase border-b border-slate-800">
+              <tr>
+                <th class="py-2 px-2">Aplica a</th>
+                <th class="py-2 px-2">Nombre</th>
+                <th class="py-2 px-2">Regla</th>
+                <th class="py-2 px-2 text-right">Quitar</th>
+              </tr>
+            </thead>
+            <tbody id="overridesTableBody" class="divide-y divide-slate-800/70">
+          <tr>
+            <td class="py-2 px-2 text-slate-400">Marca</td>
+            <td class="py-2 px-2 font-semibold text-white">Samsung</td>
+            <td class="py-2 px-2 text-green-400 font-mono">+15%</td>
+            <td class="py-2 px-2 text-right">
+              <button onclick="removeOverride('ov1')" class="text-xs text-red-400 hover:text-red-300">Eliminar</button>
+            </td>
+          </tr>
+        
+          <tr>
+            <td class="py-2 px-2 text-slate-400">Categoría</td>
+            <td class="py-2 px-2 font-semibold text-white">Accesorios</td>
+            <td class="py-2 px-2 text-green-400 font-mono">+30%</td>
+            <td class="py-2 px-2 text-right">
+              <button onclick="removeOverride('ov2')" class="text-xs text-red-400 hover:text-red-300">Eliminar</button>
+            </td>
+          </tr>
+        </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEXTO WHATSAPP -->
+    <section id="tab-whatsapp" class="tab-panel hidden animate-fade space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Texto listo para WhatsApp</h2>
+            <p class="text-xs text-slate-400">Copia y pega directamente en grupos, difusiones o chats de clientes.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="copyWhatsAppText()" class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl bg-green-600 hover:bg-green-500 text-white transition">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path>
+              </svg>
+              Copiar texto
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 text-xs sm:text-sm bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div class="flex items-center gap-2">
+            <label for="groupByMode" class="text-slate-400">Agrupar por:</label>
+            <select id="groupByMode" onchange="renderWhatsAppText()" class="rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-1 text-xs outline-none">
+              <option value="category">Categoría</option>
+              <option value="brand">Marca</option>
+              <option value="none">Sin agrupar</option>
+            </select>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+            <input id="showBaseInText" type="checkbox" onchange="renderWhatsAppText()" class="rounded accent-green-600">
+            Mostrar precio base (vista interna)
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer text-slate-300">
+            <input id="showEmojis" type="checkbox" checked="" onchange="renderWhatsAppText()" class="rounded accent-green-600">
+            Incluir emojis
+          </label>
+        </div>
+
+        <textarea id="whatsappOutput" readonly="" rows="15" class="w-full rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs sm:text-sm text-green-50 font-mono leading-relaxed outline-none"></textarea>
+
+        <p id="watermarkNotice" class="text-[11px] text-slate-400 flex items-center justify-between">
+          <span>En plan Gratis se incluye el pie <em class="text-slate-300">"Hecho con CotizadorWSP"</em>.</span>
+          <button onclick="openProModal()" class="text-green-400 hover:underline font-medium">Quitar marca de agua</button>
+        </p>
+      </div>
+    </section>
+
+    <!-- TAB 4: CATÁLOGO MÓVIL -->
+    <section id="tab-catalogo" class="tab-panel hidden animate-fade space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="relative flex-1">
+            <input id="catalogSearch" type="text" placeholder="Buscar modelo, marca o categoría..." oninput="renderCatalog()" class="w-full rounded-xl bg-slate-950 border border-slate-800 focus:border-green-500 pl-9 pr-3 py-2.5 text-sm outline-none">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"></path>
+            </svg>
+          </div>
+          <select id="catalogFilterCategory" onchange="renderCatalog()" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm outline-none sm:w-44"><option value="">Todas las categorías</option></select>
+          <select id="catalogFilterBrand" onchange="renderCatalog()" class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2.5 text-sm outline-none sm:w-44"><option value="">Todas las marcas</option></select>
+        </div>
+      </div>
+
+      <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"><div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">No hay productos que coincidan con tu búsqueda.</div></div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-900 py-4 text-center text-[11px] text-slate-500 px-4">
+    CotizadorWSP • 100% local en tu navegador (<code class="text-slate-400">localStorage</code>). Tus listas no se suben a ningún servidor.
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-green-600/60 text-white text-xs sm:text-sm font-medium shadow-xl shadow-black/50">
+    Acción realizada
+  </div>
+
+  <!-- Pro Modal -->
+  <div id="proModal" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-600/20 text-green-400 border border-green-700/50">Simulación gratuita</span>
+          <h3 class="text-lg font-bold text-white mt-1.5">CotizadorWSP Pro</h3>
+          <p class="text-xs text-slate-400">Desbloquea todas las funciones para vender sin límites.</p>
+        </div>
+        <button onclick="closeProModal()" class="text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+
+      <ul class="space-y-2 text-xs sm:text-sm text-slate-200">
+        <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Productos ilimitados (sin tope de 20).</li>
+        <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Sin marca de agua en el texto de WhatsApp.</li>
+        <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Sin espacio reservado para anuncios.</li>
+        <li class="flex items-center gap-2"><span class="text-green-400">✓</span> Exportación de lista procesada a CSV.</li>
+      </ul>
+
+      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2">
+        <label class="block text-xs text-slate-400">Código de prueba (usa <strong class="text-green-400">PRO2026</strong>)</label>
+        <div class="flex gap-2">
+          <input id="proCodeInput" type="text" placeholder="PRO2026" class="flex-1 rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm uppercase outline-none focus:border-green-500">
+          <button onclick="activateProWithCode()" class="px-4 py-2 rounded-lg bg-green-600 hover:bg-green-500 text-white text-xs sm:text-sm font-semibold transition">
+            Activar
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-800">
+        <span class="text-xs text-slate-400">Toggle rápido de prueba:</span>
+        <button id="toggleProBtn" onclick="toggleProSimulation()" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Activar modo Pro
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // Estado y Persistencia (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'cotizador_wsp_state_v1';
+    const FREE_LIMIT = 20;
+
+    const DEFAULT_STATE = {
+      isPro: false,
+      products: [],
+      rules: {
+        globalMarginType: 'percent',
+        globalMarginValue: 18,
+        extraCost: 0,
+        roundingMode: '1000',
+        storeName: 'CELUTRONIC',
+        storePhone: '',
+        currencySymbol: '$',
+        overrides: [
+          { id: 'ov1', target: 'brand', name: 'Samsung', type: 'percent', value: 15 },
+          { id: 'ov2', target: 'category', name: 'Accesorios', type: 'percent', value: 30 }
+        ]
+      }
+    };
+
+    let state = loadState();
+    let editingProductId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        return {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          rules: { ...structuredClone(DEFAULT_STATE.rules), ...(parsed.rules || {}) }
+        };
+      } catch (err) {
+        console.warn('No se pudo leer localStorage:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.warn('No se pudo guardar en localStorage:', err);
+      }
+    }
+
+    // =========================================================================
+    // Motor de Precios, Reglas y Redondeo
+    // =========================================================================
+    function cleanNumber(val) {
+      if (typeof val === 'number') return isFinite(val) ? val : 0;
+      const cleaned = String(val || '').replace(/[^0-9.-]/g, '');
+      const num = parseFloat(cleaned);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function applyRounding(amount, mode) {
+      if (mode === 'none') return Math.round(amount);
+      const step = parseInt(mode, 10);
+      if (!step || isNaN(step)) return Math.round(amount);
+      return Math.round(amount / step) * step;
+    }
+
+    function findMatchingOverride(product) {
+      const overrides = state.rules.overrides || [];
+      const brandLower = (product.brand || '').trim().toLowerCase();
+      const catLower = (product.category || '').trim().toLowerCase();
+
+      // Prioridad: Marca -> Categoría
+      const byBrand = overrides.find(o => o.target === 'brand' && o.name.trim().toLowerCase() === brandLower);
+      if (byBrand) return byBrand;
+      const byCat = overrides.find(o => o.target === 'category' && o.name.trim().toLowerCase() === catLower);
+      return byCat || null;
+    }
+
+    function calculatePrice(product) {
+      const base = cleanNumber(product.basePrice);
+      const extra = cleanNumber(state.rules.extraCost);
+      const subtotal = base + extra;
+
+      const ov = findMatchingOverride(product);
+      const mType = ov ? ov.type : state.rules.globalMarginType;
+      const mVal = cleanNumber(ov ? ov.value : state.rules.globalMarginValue);
+
+      let rawFinal = subtotal;
+      if (mType === 'percent') {
+        rawFinal = subtotal * (1 + mVal / 100);
+      } else {
+        rawFinal = subtotal + mVal;
+      }
+
+      const finalPrice = applyRounding(rawFinal, state.rules.roundingMode);
+      const profit = finalPrice - subtotal;
+      return { base, extra, finalPrice, profit, ruleApplied: ov ? `${ov.target === 'brand' ? 'Marca' : 'Cat'}: ${ov.name}` : 'Global' };
+    }
+
+    function formatMoney(amount) {
+      const sym = state.rules.currencySymbol || '$';
+      const formatted = Math.round(amount).toLocaleString('es-CO');
+      return `${sym}${formatted}`;
+    }
+
+    function getActiveProducts() {
+      return state.isPro ? state.products : state.products.slice(0, FREE_LIMIT);
+    }
+
+    // =========================================================================
+    // Navegación por Pestañas y Notificaciones
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`tab-${tabId}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.classList.toggle('border-green-500', active);
+        btn.classList.toggle('text-green-400', active);
+        btn.classList.toggle('border-transparent', !active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      if (tabId === 'whatsapp') renderWhatsAppText();
+      if (tabId === 'catalogo') {
+        populateCatalogFilters();
+        renderCatalog();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    // =========================================================================
+    // Tab 1: Pegar lista, Ejemplo CELUTRONIC, CSV y Manual
+    // =========================================================================
+    function parsePrice(v) {
+      const t = String(v ?? '').replace(/[^0-9.,-]/g, '').replace(/^[.,]+|[.,]+$/g, '');
+      const dec = t.match(/^(.*)[.,](\d{1,2})$/);
+      const whole = (dec ? dec[1] : t).replace(/[.,]/g, '');
+      return parseFloat(whole + (dec ? '.' + dec[2] : '')) || 0;
+    }
+    function parseLineToProduct(line) {
+      let t = line.trim();
+      if (!t) return null;
+      let parts;
+      const sep = ['|', '\t', ';'].find(x => t.includes(x));
+      if (sep) parts = t.split(sep);
+      else if (t.startsWith('"')) parts = [...t.matchAll(/"((?:[^"]|"")*)"/g)].map(m => m[1].replace(/""/g, '"'));
+      else {
+        t = t.replace(/(^|,)(\s*\$?\s*\d{1,3})((?:,\d{3})+)(?=\s*(?:,|$))/g, (m, a, b, c) => a + b + c.replace(/,/g, ''));
+        parts = t.split(',');
+      }
+      parts = parts.map(p => p.trim()).filter(Boolean);
+      if (parts.length < 2) return null;
+      let brand = 'General', model, price, category = 'General';
+      if (parts.length >= 4) [brand, model, price, category] = parts;
+      else if (parts.length === 3) [brand, model, price] = parts;
+      else [model, price] = parts;
+      // CSV exportado antes: Marca, Modelo, Categoría, Precio
+      if (!parsePrice(price) && parsePrice(category)) [price, category] = [category, price];
+      const basePrice = parsePrice(price);
+      if (!model || basePrice <= 0) return null;
+      return { id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8), brand, model, basePrice, category, comparePrice: 0 };
+    }
+    function parseRawInput(append) {
+      const raw = document.getElementById('rawInput').value;
+      const lines = raw.split(/\r?\n/);
+      const parsed = lines.map(parseLineToProduct).filter(Boolean);
+
+      if (parsed.length === 0) {
+        showToast('No se detectaron líneas válidas. Revisa el formato.');
+        return;
+      }
+
+      state.products = append ? [...state.products, ...parsed] : parsed;
+      saveState();
+      renderAll();
+
+      if (!state.isPro && state.products.length > FREE_LIMIT) {
+        showToast(`Se cargaron ${parsed.length} ítems (el plan Gratis muestra los primeros ${FREE_LIMIT}).`);
+      } else {
+        showToast(`¡${parsed.length} producto(s) procesados correctamente!`);
+      }
+    }
+
+    function loadCelutronicExample() {
+      const sample = [
+        'Samsung | Galaxy A55 5G 256GB | 1380000 | Celulares',
+        'Samsung | Galaxy A15 128GB | 560000 | Celulares',
+        'Xiaomi | Redmi Note 13 Pro 256GB | 990000 | Celulares',
+        'Infinix | Hot 40 Pro 256GB | 620000 | Celulares',
+        'Motorola | Moto G84 5G 256GB | 780000 | Celulares',
+        'Honor | Magic 6 Lite 256GB | 1120000 | Celulares',
+        'Tecno | Spark 20 Pro+ 256GB | 670000 | Celulares',
+        'ZTE | Blade A73 128GB | 380000 | Celulares',
+        'Itel | A70 128GB | 310000 | Celulares',
+        'Lenovo | Tab M11 128GB | 690000 | Tablets',
+        'Haylou | Solar Plus RT3 | 195000 | Relojes',
+        'QCY | Audífonos T13 ANC | 95000 | Accesorios'
+      ].join('\n');
+
+      document.getElementById('rawInput').value = sample;
+      parseRawInput(false);
+    }
+
+    function handleCsvUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = String(e.target?.result || '');
+        document.getElementById('rawInput').value = text;
+        parseRawInput(false);
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function clearAllProducts() {
+      if (state.products.length === 0) return;
+      state.products = [];
+      cancelEdit();
+      saveState();
+      renderAll();
+      showToast('Lista limpiada.');
+    }
+
+    function saveManualProduct() {
+      const brand = document.getElementById('mBrand').value.trim() || 'General';
+      const model = document.getElementById('mModel').value.trim();
+      const basePrice = cleanNumber(document.getElementById('mPrice').value);
+      const category = document.getElementById('mCategory').value.trim() || 'General';
+      const comparePrice = cleanNumber(document.getElementById('mComparePrice').value);
+
+      if (!model || basePrice <= 0) {
+        showToast('Ingresa al menos el modelo y un precio base mayor a 0.');
+        return;
+      }
+
+      if (editingProductId) {
+        const idx = state.products.findIndex(p => p.id === editingProductId);
+        if (idx !== -1) {
+          state.products[idx] = { ...state.products[idx], brand, model, basePrice, category, comparePrice };
+          showToast('Producto actualizado.');
+        }
+        cancelEdit();
+      } else {
+        state.products.unshift({
+          id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          brand, model, basePrice, category, comparePrice
+        });
+        showToast('Producto agregado.');
+      }
+
+      document.getElementById('mBrand').value = '';
+      document.getElementById('mModel').value = '';
+      document.getElementById('mPrice').value = '';
+      document.getElementById('mCategory').value = '';
+      document.getElementById('mComparePrice').value = '';
+
+      saveState();
+      renderAll();
+    }
+
+    function editProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      editingProductId = id;
+      document.getElementById('mBrand').value = p.brand;
+      document.getElementById('mModel').value = p.model;
+      document.getElementById('mPrice').value = p.basePrice;
+      document.getElementById('mCategory').value = p.category;
+      document.getElementById('mComparePrice').value = p.comparePrice || '';
+      document.getElementById('manualFormTitle').textContent = 'Editando producto';
+      document.getElementById('manualSaveBtn').textContent = 'Guardar cambios';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelEdit() {
+      editingProductId = null;
+      document.getElementById('manualFormTitle').textContent = 'Agregar producto manual';
+      document.getElementById('manualSaveBtn').textContent = '+ Guardar producto';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+    }
+
+    function deleteProduct(id) {
+      state.products = state.products.filter(p => p.id !== id);
+      if (editingProductId === id) cancelEdit();
+      saveState();
+      renderAll();
+      showToast('Producto eliminado.');
+    }
+
+    function exportCsv() {
+      if (!state.isPro) {
+        openProModal();
+        showToast('Exportar CSV es una función Pro (pruébala gratis con PRO2026).');
+        return;
+      }
+      const rows = [['Marca', 'Modelo', 'Categoria', 'PrecioBase', 'PrecioFinal', 'Ganancia']];
+      getActiveProducts().forEach(p => {
+        const calc = calculatePrice(p);
+        rows.push([p.brand, p.model, p.category, calc.base, calc.finalPrice, calc.profit]);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `lista_${(state.rules.storeName || 'cotizador').toLowerCase().replace(/\s+/g, '_')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('CSV exportado.');
+    }
+
+    // =========================================================================
+    // Tab 2: Reglas y Overrides
+    // =========================================================================
+    function syncRulesInputs() {
+      document.getElementById('globalMarginType').value = state.rules.globalMarginType;
+      document.getElementById('globalMarginValue').value = state.rules.globalMarginValue;
+      document.getElementById('extraCost').value = state.rules.extraCost;
+      document.getElementById('roundingMode').value = state.rules.roundingMode;
+      document.getElementById('storeName').value = state.rules.storeName;
+      document.getElementById('storePhone').value = state.rules.storePhone;
+      document.getElementById('currencySymbol').value = state.rules.currencySymbol;
+    }
+
+    function saveRules() {
+      state.rules.globalMarginType = document.getElementById('globalMarginType').value;
+      state.rules.globalMarginValue = cleanNumber(document.getElementById('globalMarginValue').value);
+      state.rules.extraCost = cleanNumber(document.getElementById('extraCost').value);
+      state.rules.roundingMode = document.getElementById('roundingMode').value;
+      state.rules.storeName = document.getElementById('storeName').value.trim() || 'Tu tienda';
+      state.rules.storePhone = document.getElementById('storePhone').value.trim() || '+57';
+      state.rules.currencySymbol = document.getElementById('currencySymbol').value;
+      saveState();
+      renderAll();
+    }
+
+    function addOverride() {
+      const target = document.getElementById('ovTarget').value;
+      const name = document.getElementById('ovName').value.trim();
+      const type = document.getElementById('ovType').value;
+      const value = cleanNumber(document.getElementById('ovValue').value);
+
+      if (!name) {
+        showToast('Escribe el nombre de la marca o categoría.');
+        return;
+      }
+
+      state.rules.overrides.push({
+        id: 'ov_' + Date.now(),
+        target,
+        name,
+        type,
+        value
+      });
+
+      document.getElementById('ovName').value = '';
+      document.getElementById('ovValue').value = '';
+      saveState();
+      renderAll();
+      showToast('Regla específica agregada.');
+    }
+
+    function removeOverride(id) {
+      state.rules.overrides = state.rules.overrides.filter(o => o.id !== id);
+      saveState();
+      renderAll();
+    }
+
+    // =========================================================================
+    // Tab 3: Texto para WhatsApp
+    // =========================================================================
+    function renderWhatsAppText() {
+      const groupBy = document.getElementById('groupByMode').value;
+      const showBase = document.getElementById('showBaseInText').checked;
+      const useEmojis = document.getElementById('showEmojis').checked;
+      const items = getActiveProducts();
+
+      const headerIcon = useEmojis ? '📲 ' : '';
+      const catIcon = useEmojis ? '📌 ' : '';
+      const itemBullet = useEmojis ? '▪️ ' : '- ';
+      const store = state.rules.storeName || 'MI TIENDA';
+
+      if (items.length === 0) {
+        document.getElementById('whatsappOutput').value = 'Aún no hay productos cargados. Ve a la pestaña "1. Pegar lista" para agregar referencias.';
+        return;
+      }
+
+      let lines = [];
+      lines.push(`${headerIcon}*LISTA DE PRECIOS - ${store.toUpperCase()}*`);
+      lines.push(`Actualizado: ${new Date().toLocaleDateString('es-CO')}`);
+      lines.push('');
+
+      const formatItemLine = (p) => {
+        const calc = calculatePrice(p);
+        const basePart = showBase ? ` _(Base: ${formatMoney(calc.base)})_` : '';
+        return `${itemBullet}*${p.brand}* ${p.model} — *${formatMoney(calc.finalPrice)}*${basePart}`;
+      };
+
+      if (groupBy === 'none') {
+        items.forEach(p => lines.push(formatItemLine(p)));
+      } else {
+        const groups = {};
+        items.forEach(p => {
+          const key = (groupBy === 'brand' ? p.brand : p.category) || 'General';
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(p);
+        });
+        Object.keys(groups).sort().forEach(key => {
+          lines.push(`${catIcon}*${key.toUpperCase()}*`);
+          groups[key].forEach(p => lines.push(formatItemLine(p)));
+          lines.push('');
+        });
+      }
+
+      lines.push(`${useEmojis ? '💬 ' : ''}Pedidos y disponibilidad por WhatsApp: ${state.rules.storePhone || ''}`);
+      if (!state.isPro) {
+        lines.push('_Hecho con CotizadorWSP_');
+      }
+
+      document.getElementById('whatsappOutput').value = lines.join('\n').trim();
+    }
+
+    function copyWhatsAppText() {
+      const textarea = document.getElementById('whatsappOutput');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('¡Texto copiado para WhatsApp!');
+      } catch (err) {
+        showToast('No se pudo copiar automáticamente.');
+      }
+      window.getSelection()?.removeAllRanges();
+    }
+
+    // =========================================================================
+    // Tab 4: Catálogo Móvil
+    // =========================================================================
+    function populateCatalogFilters() {
+      const items = getActiveProducts();
+      const catSelect = document.getElementById('catalogFilterCategory');
+      const brandSelect = document.getElementById('catalogFilterBrand');
+
+      const currentCat = catSelect.value;
+      const currentBrand = brandSelect.value;
+
+      const cats = [...new Set(items.map(p => p.category || 'General'))].sort();
+      const brands = [...new Set(items.map(p => p.brand || 'General'))].sort();
+
+      catSelect.innerHTML = '<option value="">Todas las categorías</option>' +
+        cats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      brandSelect.innerHTML = '<option value="">Todas las marcas</option>' +
+        brands.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+
+      if (cats.includes(currentCat)) catSelect.value = currentCat;
+      if (brands.includes(currentBrand)) brandSelect.value = currentBrand;
+    }
+
+    function renderCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      const q = document.getElementById('catalogSearch').value.trim().toLowerCase();
+      const fCat = document.getElementById('catalogFilterCategory').value;
+      const fBrand = document.getElementById('catalogFilterBrand').value;
+
+      const items = getActiveProducts().filter(p => {
+        if (fCat && p.category !== fCat) return false;
+        if (fBrand && p.brand !== fBrand) return false;
+        if (q) {
+          const hay = `${p.brand} ${p.model} ${p.category}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (items.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center text-slate-400 text-sm">No hay productos que coincidan con tu búsqueda.</div>`;
+        return;
+      }
+
+      const phoneDigits = String(state.rules.storePhone || '').replace(/\D/g, '');
+
+      grid.innerHTML = items.map(p => {
+        const calc = calculatePrice(p);
+        const msg = encodeURIComponent(`Hola ${state.rules.storeName || ''}, me interesa: ${p.brand} ${p.model} (${formatMoney(calc.finalPrice)}). ¿Está disponible?`);
+        const waUrl = `https://wa.me/${phoneDigits}?text=${msg}`;
+        const compareHtml = p.comparePrice > calc.finalPrice
+          ? `<span class="text-xs text-slate-500 line-through mr-2">${formatMoney(p.comparePrice)}</span>`
+          : '';
+
+        return `
+          <article class="bg-slate-900 border border-slate-800 hover:border-green-600/60 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(p.brand)}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(p.category)}</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-semibold text-white leading-snug">${escapeHtml(p.model)}</h4>
+            </div>
+            <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  ${compareHtml}
+                  <span class="text-lg font-extrabold text-green-400">${formatMoney(calc.finalPrice)}</span>
+                </div>
+              </div>
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer"
+                class="w-full inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold py-2.5 px-3 rounded-xl bg-green-600 hover:bg-green-500 text-white transition">
+                Pedir por WhatsApp
+              </a>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // Modal Pro y Descarga HTML
+    // =========================================================================
+    function openProModal() {
+      document.getElementById('proModal').classList.remove('hidden');
+      document.getElementById('toggleProBtn').textContent = state.isPro ? 'Volver a Gratis' : 'Activar modo Pro';
+    }
+
+    function closeProModal() {
+      document.getElementById('proModal').classList.add('hidden');
+    }
+
+    function activateProWithCode() {
+      const code = document.getElementById('proCodeInput').value.trim().toUpperCase();
+      if (code === 'PRO2026') {
+        state.isPro = true;
+        saveState();
+        renderAll();
+        closeProModal();
+        showToast('¡Modo Pro activado! Sin límites ni marca de agua.');
+      } else {
+        showToast('Código inválido. Usa el código de prueba: PRO2026');
+      }
+    }
+
+    function toggleProSimulation() {
+      state.isPro = !state.isPro;
+      saveState();
+      renderAll();
+      closeProModal();
+      showToast(state.isPro ? 'Modo Pro activado.' : 'Volviste al plan Gratis.');
+    }
+
+    function publishCatalog() {
+      const r = state.rules;
+      const phone = String(r.storePhone || '').replace(/\D/g, '');
+      if (phone.length < 10 || phone === '573001234567') return showToast('Escribe tu número real de WhatsApp en la pestaña de reglas.');
+      if (!state.products.length) return showToast('Primero carga tus productos.');
+      const productos = state.products.map(p => {
+        const precio = calculatePrice(p).finalPrice;
+        return { marca: p.brand, modelo: p.model, categoria: p.category, precio, antes: p.comparePrice > precio ? p.comparePrice : 0 };
+      });
+      const data = { tienda: r.storeName, telefono: phone, moneda: r.currencySymbol, productos };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'productos.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast('Descargado productos.json. Súbelo a tu repositorio.');
+    }
+
+    // =========================================================================
+    // Renderizado General
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderAll() {
+      // Header y badges Pro/Gratis
+      document.getElementById('headerStoreName').textContent = state.rules.storeName || 'Tu tienda por WhatsApp';
+      const badge = document.getElementById('planBadge');
+      badge.textContent = state.isPro ? 'PRO' : 'Gratis';
+      badge.className = state.isPro
+        ? 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-600/20 text-green-400 border border-green-600/50'
+        : 'text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+
+      document.getElementById('btnProLabel').textContent = state.isPro ? 'Plan Pro activo' : 'Activar Pro';
+      document.getElementById('freeLimitBar').classList.toggle('hidden', state.isPro);
+      document.getElementById('adSlot').classList.toggle('hidden', state.isPro);
+      document.getElementById('csvProTag').classList.toggle('hidden', state.isPro);
+      document.getElementById('watermarkNotice').classList.toggle('hidden', state.isPro);
+
+      // Progress limit bar
+      const total = state.products.length;
+      const pct = Math.min(100, Math.round((total / FREE_LIMIT) * 100));
+      document.getElementById('limitCountText').textContent = `${Math.min(total, FREE_LIMIT)} / ${FREE_LIMIT}`;
+      document.getElementById('limitProgressBar').style.width = `${pct}%`;
+      document.getElementById('limitProgressBar').className = `h-full transition-all duration-300 ${total >= FREE_LIMIT ? 'bg-amber-500' : 'bg-green-500'}`;
+      document.getElementById('limitWarningText').classList.toggle('hidden', total < FREE_LIMIT);
+
+      // Table
+      const activeItems = getActiveProducts();
+      document.getElementById('totalProductsCount').textContent = `${activeItems.length}${!state.isPro && total > FREE_LIMIT ? ` (de ${total})` : ''}`;
+      const tbody = document.getElementById('productTableBody');
+
+      let negativeCount = 0;
+      if (activeItems.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-sm">Aún no hay productos. Pega una lista o pulsa <strong class="text-green-400">Cargar ejemplo CELUTRONIC</strong>.</td></tr>`;
+      } else {
+        tbody.innerHTML = activeItems.map(p => {
+          const calc = calculatePrice(p);
+          if (calc.profit <= 0) negativeCount++;
+          const profitClass = calc.profit <= 0 ? 'text-red-400 font-bold' : 'text-emerald-400 font-medium';
+          return `
+            <tr class="hover:bg-slate-800/40 transition">
+              <td class="py-2.5 px-3">
+                <div class="font-semibold text-white">${escapeHtml(p.brand)}</div>
+                <div class="text-[11px] text-slate-500">${escapeHtml(p.category)}</div>
+              </td>
+              <td class="py-2.5 px-3 text-slate-200">${escapeHtml(p.model)}</td>
+              <td class="py-2.5 px-3 text-right text-slate-400 font-mono">${formatMoney(calc.base)}</td>
+              <td class="py-2.5 px-3 text-right font-bold text-white font-mono">${formatMoney(calc.finalPrice)}</td>
+              <td class="py-2.5 px-3 text-right font-mono ${profitClass}">${formatMoney(calc.profit)}</td>
+              <td class="py-2.5 px-3 text-center whitespace-nowrap">
+                <button onclick="editProduct('${p.id}')" class="text-xs text-sky-400 hover:text-sky-300 mr-2">Editar</button>
+                <button onclick="deleteProduct('${p.id}')" class="text-xs text-red-400 hover:text-red-300">Borrar</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('negativeMarginAlert').classList.toggle('hidden', negativeCount === 0);
+      document.getElementById('negativeCount').textContent = negativeCount;
+
+      // Overrides table
+      const ovBody = document.getElementById('overridesTableBody');
+      if (!state.rules.overrides || state.rules.overrides.length === 0) {
+        ovBody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-500 text-xs">No hay reglas específicas. Se aplicará la regla global.</td></tr>`;
+      } else {
+        ovBody.innerHTML = state.rules.overrides.map(o => `
+          <tr>
+            <td class="py-2 px-2 text-slate-400">${o.target === 'brand' ? 'Marca' : 'Categoría'}</td>
+            <td class="py-2 px-2 font-semibold text-white">${escapeHtml(o.name)}</td>
+            <td class="py-2 px-2 text-green-400 font-mono">${o.type === 'percent' ? `+${o.value}%` : `+${formatMoney(o.value)}`}</td>
+            <td class="py-2 px-2 text-right">
+              <button onclick="removeOverride('${o.id}')" class="text-xs text-red-400 hover:text-red-300">Eliminar</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      renderWhatsAppText();
+      populateCatalogFilters();
+      renderCatalog();
+    }
+
+    // Init
+    syncRulesInputs();
+    renderAll();
+    switchTab('lista');
+  </script>
+
+</body></html>
